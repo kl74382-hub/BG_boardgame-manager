@@ -1,4 +1,4 @@
-import { Game, Play, UserProfile } from '@/types';
+import { Game, Play, Meetup, UserProfile } from '@/types';
 import { getRegisteredAccounts } from '@/contexts/AuthContext';
 
 export const ADMIN_USER_ID = 'admin-nana';
@@ -122,4 +122,124 @@ export function filterPlaysForUser(
   }
 
   return plays.filter((p) => p.userId === currentUser.id);
+}
+
+/**
+ * Resolves effective visibility of a meetup (backward-compatible with legacy isPublic).
+ */
+export function getMeetupVisibility(meetup: Meetup): 'private' | 'shared' | 'public' {
+  if (meetup.visibility) return meetup.visibility;
+  return meetup.isPublic === false ? 'private' : 'public';
+}
+
+export function getMeetupOwnerId(meetup: Meetup): string {
+  return meetup.userId || ADMIN_USER_ID;
+}
+
+export function isMeetupOwner(meetup: Meetup, currentUser: UserProfile | null): boolean {
+  if (!currentUser) return false;
+  if (meetup.userId && meetup.userId === currentUser.id) return true;
+  if (currentUser.role === 'admin' && isOwnerItem(meetup)) return true;
+  return false;
+}
+
+export function canEditMeetup(meetup: Meetup, currentUser: UserProfile | null): boolean {
+  if (!currentUser) return false;
+  if (currentUser.role === 'admin') return true;
+  return isMeetupOwner(meetup, currentUser);
+}
+
+export function isMeetupSharedWithUser(meetup: Meetup, currentUser: UserProfile | null): boolean {
+  const vis = getMeetupVisibility(meetup);
+  if (vis === 'public') return true;
+  if (vis === 'shared' && currentUser) {
+    return Boolean(meetup.sharedWithUserIds?.includes(currentUser.id));
+  }
+  return false;
+}
+
+export function canViewMeetup(meetup: Meetup, currentUser: UserProfile | null): boolean {
+  return isMeetupOwner(meetup, currentUser) || isMeetupSharedWithUser(meetup, currentUser);
+}
+
+export type CalendarScope = 'my' | 'shared' | 'user';
+
+/**
+ * Filters meetups for the multi-user Calendar page:
+ * - scope === 'shared': all public meetups + meetups explicitly shared with currentUser (excludes private personal schedules)
+ * - scope === 'my': current user's own meetups (all visibilities) + optionally shared/public meetups from others
+ * - scope === 'user': specific targetUserId's visible meetups (owner sees private too; others only see public or explicitly shared)
+ */
+export function filterMeetupsForCalendar(
+  meetups: Meetup[],
+  currentUser: UserProfile | null,
+  options: {
+    scope: CalendarScope;
+    targetUserId?: string | null;
+    includeSharedInMy?: boolean;
+  }
+): Meetup[] {
+  const { scope, targetUserId, includeSharedInMy = true } = options;
+
+  if (scope === 'shared') {
+    return meetups.filter((m) => {
+      const vis = getMeetupVisibility(m);
+      if (vis === 'public') return true;
+      if (vis === 'shared') {
+        return isMeetupOwner(m, currentUser) || isMeetupSharedWithUser(m, currentUser);
+      }
+      return false;
+    });
+  }
+
+  if (scope === 'user' && targetUserId) {
+    const isTargetingOwner = targetUserId === ADMIN_USER_ID || targetUserId === 'showcase';
+    const isViewingSelf = Boolean(
+      currentUser &&
+        (currentUser.id === targetUserId || (currentUser.role === 'admin' && isTargetingOwner))
+    );
+
+    return meetups.filter((m) => {
+      const belongsToTarget = isTargetingOwner ? isOwnerItem(m) : m.userId === targetUserId;
+      if (!belongsToTarget) return false;
+      if (isViewingSelf) return true;
+      return isMeetupSharedWithUser(m, currentUser);
+    });
+  }
+
+  // scope === 'my'
+  if (!currentUser) {
+    // Guest sees owner's public meetups + any other public meetups if includeSharedInMy
+    return meetups.filter((m) => {
+      const vis = getMeetupVisibility(m);
+      if (vis !== 'public') return false;
+      return includeSharedInMy ? true : isOwnerItem(m);
+    });
+  }
+
+  return meetups.filter((m) => {
+    if (isMeetupOwner(m, currentUser)) return true;
+    if (!includeSharedInMy) return false;
+    return isMeetupSharedWithUser(m, currentUser);
+  });
+}
+
+/**
+ * Legacy helper (used by Dashboard): returns meetups relevant to the logged-in user (own + shared with them).
+ */
+export function filterMeetupsForUser(
+  meetups: Meetup[],
+  currentUser: UserProfile | null,
+  targetUserId?: string | null
+): Meetup[] {
+  if (targetUserId && targetUserId !== 'my') {
+    return filterMeetupsForCalendar(meetups, currentUser, {
+      scope: 'user',
+      targetUserId,
+    });
+  }
+  return filterMeetupsForCalendar(meetups, currentUser, {
+    scope: 'my',
+    includeSharedInMy: true,
+  });
 }

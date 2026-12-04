@@ -79,6 +79,7 @@ const checks = [
   ['public_profiles 뷰 (schema.sql)', '/rest/v1/public_profiles?select=id&limit=1'],
   ['public_user_games 뷰 (schema.sql)', '/rest/v1/public_user_games?select=id&limit=1'],
   ['user_plays 테이블 (schema.sql)', '/rest/v1/user_plays?select=id&limit=1'],
+  ['user_meetups 테이블 (schema.sql)', '/rest/v1/user_meetups?select=id&limit=1'],
 ];
 
 let allOk = true;

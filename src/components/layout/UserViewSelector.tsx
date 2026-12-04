@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Users, 
   Share2, 
@@ -13,12 +13,13 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getPublicUserList, getPublicUserById, ADMIN_USER_ID, PublicUserProfile } from '@/lib/user-data-filter';
+import { fetchShareableUsers } from '@/lib/meetup-sync';
 import { ShareModal } from './ShareModal';
 
 interface UserViewSelectorProps {
   selectedUserId: string; // 'my', 'admin-nana', 'showcase', or specific userId
   onSelectUser: (userId: string) => void;
-  pageType: 'collection' | 'plays';
+  pageType: 'collection' | 'plays' | 'calendar';
   totalItemsCount?: number;
 }
 
@@ -31,8 +32,19 @@ export const UserViewSelector: React.FC<UserViewSelectorProps> = ({
   const { user, isAdmin } = useAuth();
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [publicUsers, setPublicUsers] = useState<PublicUserProfile[]>(() => getPublicUserList());
 
-  const publicUsers = getPublicUserList();
+  useEffect(() => {
+    let active = true;
+    fetchShareableUsers().then((list) => {
+      if (active && list.length > 0) {
+        setPublicUsers(list);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   // Determine current active viewing context
   const isViewingMyOwn =
@@ -89,7 +101,12 @@ export const UserViewSelector: React.FC<UserViewSelectorProps> = ({
     }
   }
 
-  const pageLabel = pageType === 'collection' ? '컬렉션' : '플레이 기록';
+  const pageLabel =
+    pageType === 'collection'
+      ? '컬렉션'
+      : pageType === 'plays'
+      ? '플레이 기록'
+      : '일정 캘린더';
 
   return (
     <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 sm:p-4 shadow-sm space-y-3">

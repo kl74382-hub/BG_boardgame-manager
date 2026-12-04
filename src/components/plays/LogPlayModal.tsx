@@ -29,6 +29,11 @@ interface LogPlayModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialGameId?: string;
+  initialDate?: string;
+  initialLocationName?: string;
+  initialPlayerIds?: string[];
+  meetupId?: string;
+  meetupTitle?: string;
   editPlay?: PlayModel;
 }
 
@@ -36,6 +41,11 @@ export const LogPlayModal: React.FC<LogPlayModalProps> = ({
   isOpen,
   onClose,
   initialGameId,
+  initialDate,
+  initialLocationName,
+  initialPlayerIds,
+  meetupId,
+  meetupTitle,
   editPlay,
 }) => {
   const { user, isAdmin } = useAuth();
@@ -90,9 +100,9 @@ export const LogPlayModal: React.FC<LogPlayModalProps> = ({
         setSessionPlayers(editPlay.playerScores || []);
       } else {
         setSelectedGameId(initialGameId || (games[0]?.id ?? ''));
-        setDate(new Date().toISOString().substring(0, 10));
+        setDate(initialDate || new Date().toISOString().substring(0, 10));
         setDurationMinutes(45);
-        setLocationName(locations[0]?.name || '우리집 (홈)');
+        setLocationName(initialLocationName || locations[0]?.name || '우리집 (홈)');
         setIsCoop(false);
         setCoopWon(true);
         setIsSolo(false);
@@ -101,18 +111,31 @@ export const LogPlayModal: React.FC<LogPlayModalProps> = ({
         setRating(5);
         setSyncedToBgg(false);
 
-        // Default 2 players
-        const me = players.find(p => p.isUser) || players[0];
-        const other = players.find(p => !p.isUser) || players[1];
-        setSessionPlayers([
-          { playerId: me ? me.id : 'player-me', startPlayer: true, score: 0, winner: true, newPlayer: false, role: '' },
-          ...(other ? [{ playerId: other.id, startPlayer: false, score: 0, winner: false, newPlayer: false, role: '' }] : [])
-        ]);
+        // Pre-populate from meetup participants if provided, otherwise default 2 players
+        if (initialPlayerIds && initialPlayerIds.length > 0) {
+          setSessionPlayers(
+            initialPlayerIds.map((pid, idx) => ({
+              playerId: pid,
+              startPlayer: idx === 0,
+              score: 0,
+              winner: idx === 0,
+              newPlayer: false,
+              role: '',
+            }))
+          );
+        } else {
+          const me = players.find(p => p.isUser) || players[0];
+          const other = players.find(p => !p.isUser) || players[1];
+          setSessionPlayers([
+            { playerId: me ? me.id : 'player-me', startPlayer: true, score: 0, winner: true, newPlayer: false, role: '' },
+            ...(other ? [{ playerId: other.id, startPlayer: false, score: 0, winner: false, newPlayer: false, role: '' }] : [])
+          ]);
+        }
       }
       setIsTimerRunning(false);
       setTimerSeconds(0);
     }
-  }, [isOpen, initialGameId, editPlay]);
+  }, [isOpen, initialGameId, initialDate, initialLocationName, initialPlayerIds, editPlay]);
 
   // Timer Tick
   useEffect(() => {
@@ -235,6 +258,7 @@ export const LogPlayModal: React.FC<LogPlayModalProps> = ({
       notes: notes.trim() || undefined,
       rating,
       syncedToBgg,
+      meetupId: editPlay?.meetupId || meetupId,
       userId: user?.id || (isAdmin ? 'admin-nana' : undefined),
       createdAt: editPlay?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -276,7 +300,9 @@ export const LogPlayModal: React.FC<LogPlayModalProps> = ({
             </div>
             <div>
               <h3 className="text-lg font-bold text-white">{editPlay ? '플레이 기록 수정' : '새 플레이 기록'}</h3>
-              <p className="text-xs text-slate-400">게임 세션 및 플레이어 점수 입력</p>
+              <p className="text-xs text-slate-400">
+                {meetupTitle ? `📅 "${meetupTitle}" 모임 기록으로 자동 연결됩니다` : '게임 세션 및 플레이어 점수 입력'}
+              </p>
             </div>
           </div>
           <button

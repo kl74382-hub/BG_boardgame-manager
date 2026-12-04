@@ -6,6 +6,7 @@ export interface SyncResult {
   success: boolean;
   uploadedGames: number;
   uploadedPlays: number;
+  uploadedMeetups?: number;
   error?: string;
 }
 
@@ -25,6 +26,9 @@ export async function syncLocalDataToSupabase(userId: string): Promise<SyncResul
   try {
     const localGames = await db.games.toArray();
     const localPlays = await db.plays.toArray();
+    const localMeetups = (await db.meetups.toArray()).filter(
+      (m) => !m.userId || m.userId === userId || m.userId === 'admin-nana'
+    );
 
     // Map local games to Supabase user_games schema
     const gamesToInsert = localGames.map((g) => ({
@@ -115,10 +119,44 @@ export async function syncLocalDataToSupabase(userId: string): Promise<SyncResul
       }
     }
 
+    // Upload user's meetups (preserving visibility & shared members)
+    const meetupsToInsert = localMeetups.map((m) => ({
+      user_id: userId,
+      owner_nickname: m.ownerNickname || null,
+      title: m.title,
+      date: m.date,
+      end_date: m.endDate || null,
+      start_time: m.startTime || null,
+      end_time: m.endTime || null,
+      location_id: m.locationId || null,
+      location_name: m.locationName || null,
+      participant_ids: m.participantIds || [],
+      guest_names: m.guestNames || [],
+      planned_game_ids: m.plannedGameIds || [],
+      color: m.color || 'rose',
+      category: m.category || 'regular',
+      status: m.status || 'scheduled',
+      visibility: m.visibility || (m.isPublic === false ? 'private' : 'public'),
+      shared_with_user_ids: m.sharedWithUserIds || [],
+      rsvps: m.rsvps || [],
+      notes: m.notes || null,
+      memory_note: m.memoryNote || null,
+      is_public: (m.visibility || (m.isPublic === false ? 'private' : 'public')) === 'public',
+    }));
+
+    for (let i = 0; i < meetupsToInsert.length; i += chunkSize) {
+      const chunk = meetupsToInsert.slice(i, i + chunkSize);
+      const { error } = await supabase.from('user_meetups').insert(chunk);
+      if (error) {
+        console.warn('Batch meetup upload warning:', error);
+      }
+    }
+
     return {
       success: true,
       uploadedGames: localGames.length,
       uploadedPlays: localPlays.length,
+      uploadedMeetups: localMeetups.length,
     };
   } catch (err: any) {
     return {

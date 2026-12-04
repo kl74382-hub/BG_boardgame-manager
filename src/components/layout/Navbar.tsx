@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
   LayoutDashboard, 
+  CalendarDays,
   Dices, 
   Library, 
   BarChart3, 
@@ -24,6 +25,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { name: '대시보드', href: '/', icon: LayoutDashboard },
+  { name: '일정/캘린더', href: '/calendar', icon: CalendarDays },
   { name: '플레이 기록', href: '/plays', icon: Dices },
   { name: '컬렉션', href: '/collection', icon: Library },
   { name: '심층 통계', href: '/stats', icon: BarChart3 },
@@ -185,7 +187,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLogPlay }) => {
             </button>
           )}
 
-          {NAV_ITEMS.slice(2, 5).map((item) => {
+          {NAV_ITEMS.slice(2, 4).map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
             return (

@@ -8,7 +8,7 @@ interface ShareModalProps {
   onClose: () => void;
   targetUserId: string;
   targetUserName: string;
-  pageType: 'collection' | 'plays' | 'dashboard';
+  pageType: 'collection' | 'plays' | 'calendar' | 'dashboard';
 }
 
 export const ShareModal: React.FC<ShareModalProps> = ({
@@ -23,7 +23,14 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   if (!isOpen) return null;
 
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  const basePath = pageType === 'collection' ? '/collection' : pageType === 'plays' ? '/plays' : '/';
+  const basePath =
+    pageType === 'collection'
+      ? '/collection'
+      : pageType === 'plays'
+      ? '/plays'
+      : pageType === 'calendar'
+      ? '/calendar'
+      : '/';
   const shareUrl = `${origin}${basePath}?user=${encodeURIComponent(targetUserId)}`;
 
   const pageTitle =
@@ -31,6 +38,8 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       ? '보드게임 컬렉션'
       : pageType === 'plays'
       ? '플레이 기록/전적'
+      : pageType === 'calendar'
+      ? '모임 일정 캘린더'
       : '보드게임 대시보드';
 
   const handleCopy = async () => {
@@ -85,7 +94,15 @@ export const ShareModal: React.FC<ShareModalProps> = ({
         <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-400">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
           <p className="leading-relaxed text-[11px]">
-            공유 링크를 통해 접속한 상대방에게는 <strong className="text-slate-300">구매 가격, 가성비 지표 및 개인 메모가 비공개</strong>로 안전하게 보호됩니다.
+            {pageType === 'calendar' ? (
+              <>
+                공유 링크를 통해 접속한 상대방에게는 <strong className="text-slate-300">&lsquo;전체 공유&rsquo; 또는 해당 사용자에게 지정 공유된 일정만</strong> 표시되며, <strong className="text-slate-300">나만 보기(비공개) 개인 일정은 자동으로 보호</strong>됩니다.
+              </>
+            ) : (
+              <>
+                공유 링크를 통해 접속한 상대방에게는 <strong className="text-slate-300">구매 가격, 가성비 지표 및 개인 메모가 비공개</strong>로 안전하게 보호됩니다.
+              </>
+            )}
           </p>
         </div>
 

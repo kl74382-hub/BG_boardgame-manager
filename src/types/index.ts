@@ -98,8 +98,51 @@ export interface Play {
   notes?: string;             // Game session memo / review
   rating?: number;            // Session fun rating (1~5)
   syncedToBgg?: boolean;      // Whether synced to BGG
+  meetupId?: string;          // Optional linked Meetup UUID
   userId?: string;            // Multi-user owner ID
   isPublic?: boolean;         // Whether this play entry is public
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type MeetupColor = 'rose' | 'indigo' | 'emerald' | 'amber' | 'violet' | 'sky';
+export type MeetupCategory = 'regular' | 'flash' | 'event' | 'home' | 'other';
+export type MeetupStatus = 'scheduled' | 'completed' | 'cancelled';
+export type MeetupVisibility = 'private' | 'shared' | 'public';
+export type MeetupRsvpStatus = 'going' | 'maybe' | 'declined';
+
+export interface MeetupRsvp {
+  userId: string;
+  nickname: string;
+  avatar?: string;
+  status: MeetupRsvpStatus;
+  updatedAt: string;
+}
+
+export interface Meetup {
+  id: string;                 // UUID
+  title: string;              // e.g. "나라 아지트 보드게임", "용산 코보게"
+  date: string;               // YYYY-MM-DD (start date)
+  endDate?: string;           // YYYY-MM-DD (optional multi-day end date)
+  startTime?: string;         // HH:mm
+  endTime?: string;           // HH:mm
+  locationId?: string;        // Location UUID
+  locationName?: string;      // Cached location name
+  participantIds: string[];   // Player UUIDs
+  guestNames?: string[];      // Extra participants not in players table
+  plannedGameIds: string[];   // Games planned to bring / play
+  color: MeetupColor;         // Calendar bar color tag
+  category: MeetupCategory;   // Meetup category
+  status: MeetupStatus;       // scheduled | completed | cancelled
+  notes?: string;             // Pre-meetup notice, fee, preparation memo
+  memoryNote?: string;        // Post-meetup nostalgic memory / recap note
+  userId?: string;            // Multi-user owner ID
+  ownerNickname?: string;     // Cached owner display name for shared calendars
+  visibility?: MeetupVisibility; // 'private' (나만) | 'shared' (지정 멤버) | 'public' (전체 공유)
+  sharedWithUserIds?: string[];  // User IDs allowed to view when visibility === 'shared'
+  rsvps?: MeetupRsvp[];       // Shared meetup attendance responses
+  shareCode?: string;         // Optional short share token
+  isPublic?: boolean;         // Legacy mirror of visibility === 'public'
   createdAt: string;
   updatedAt: string;
 }

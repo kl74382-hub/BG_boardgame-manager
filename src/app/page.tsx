@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { 
@@ -13,7 +13,10 @@ import {
   Sparkles, 
   ExternalLink,
   Flame,
-  Crown
+  Crown,
+  CalendarDays,
+  MapPin,
+  Clock
 } from 'lucide-react';
 import { db } from '@/lib/db';
 import { Header } from '@/components/layout/Header';
@@ -26,17 +29,29 @@ import { GameDetailModal } from '@/components/collection/GameDetailModal';
 import { Game, Play } from '@/types';
 import { calculateGameStatsMap } from '@/lib/stats-calculator';
 import { useAuth } from '@/contexts/AuthContext';
-import { filterGamesForUser, filterPlaysForUser } from '@/lib/user-data-filter';
+import { filterGamesForUser, filterMeetupsForUser, filterPlaysForUser } from '@/lib/user-data-filter';
+import { MEETUP_COLOR_MAP, formatKoreanDateShort, getTodayDateKey } from '@/lib/calendar-utils';
+import { pullCloudMeetups } from '@/lib/meetup-sync';
 
 export default function DashboardPage() {
   const { user } = useAuth();
+
+  useEffect(() => {
+    pullCloudMeetups();
+  }, [user?.id]);
   const allGames = useLiveQuery(() => db.games.toArray()) || [];
   const allPlays = useLiveQuery(() => db.plays.orderBy('date').reverse().toArray()) || [];
+  const allMeetups = useLiveQuery(() => db.meetups.orderBy('date').toArray()) || [];
   const players = useLiveQuery(() => db.players.toArray()) || [];
   const challenges = useLiveQuery(() => db.challenges.toArray()) || [];
 
   const games = filterGamesForUser(allGames, user);
   const plays = filterPlaysForUser(allPlays, user);
+  const meetups = filterMeetupsForUser(allMeetups, user);
+  const todayKey = getTodayDateKey();
+  const upcomingMeetups = meetups
+    .filter((m) => m.status === 'scheduled' && (m.endDate || m.date) >= todayKey)
+    .slice(0, 3);
 
   // Modal states
   const [isLogPlayOpen, setIsLogPlayOpen] = useState(false);
@@ -168,6 +183,72 @@ export default function DashboardPage() {
 
           {/* Right 1 Col: Quick Collection & Utility Shortcuts */}
           <div className="space-y-6">
+
+            {/* Upcoming Meetups Calendar Preview */}
+            <div className="p-5 rounded-2xl bg-gradient-to-br from-rose-950/35 via-slate-900 to-slate-900 border border-rose-500/30 space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                  <CalendarDays className="w-4 h-4 text-rose-400" />
+                  <span>다가오는 모임 일정</span>
+                </h4>
+                <Link
+                  href="/calendar"
+                  className="text-xs text-rose-400 hover:text-rose-300 font-bold flex items-center gap-0.5"
+                >
+                  <span>캘린더</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
+              {upcomingMeetups.length > 0 ? (
+                <div className="space-y-2">
+                  {upcomingMeetups.map((meetup) => {
+                    const colorStyle = MEETUP_COLOR_MAP[meetup.color || 'rose'];
+                    return (
+                      <Link
+                        key={meetup.id}
+                        href="/calendar"
+                        className="block p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 transition-colors space-y-1"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                            style={{ backgroundColor: colorStyle.hex }}
+                          />
+                          <span className="text-xs font-bold text-white truncate flex-1">
+                            {meetup.title}
+                          </span>
+                          <span className="text-[10px] font-bold text-rose-300 flex-shrink-0">
+                            {formatKoreanDateShort(meetup.date)}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 text-[11px] text-slate-400 pl-4">
+                          {meetup.startTime && (
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {meetup.startTime}
+                            </span>
+                          )}
+                          {meetup.locationName && (
+                            <span className="flex items-center gap-1 truncate">
+                              <MapPin className="w-3 h-3" />
+                              {meetup.locationName}
+                            </span>
+                          )}
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : (
+                <Link
+                  href="/calendar"
+                  className="block p-3 rounded-xl bg-slate-950/50 border border-dashed border-slate-800 hover:border-rose-500/40 text-center text-xs text-slate-400 hover:text-rose-300 transition-colors"
+                >
+                  캘린더에서 새 보드게임 모임을 잡아보세요 →
+                </Link>
+              )}
+            </div>
             
             {/* Quick Actions Card */}
             <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-950/40 via-slate-900 to-slate-900 border border-indigo-500/30 space-y-3">

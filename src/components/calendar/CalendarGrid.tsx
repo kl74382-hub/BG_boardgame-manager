@@ -13,6 +13,9 @@ import {
   Dices,
   Clock,
   Users,
+  Eye,
+  EyeOff,
+  ExternalLink,
 } from 'lucide-react';
 import { Meetup, Play, Player } from '@/types';
 import {
@@ -40,9 +43,11 @@ interface CalendarGridProps {
   players: Player[];
   filterMode: CalendarFilterMode;
   canManage: boolean;
+  hiddenMeetupIdSet?: Set<string>;
   onChangeYearMonth: (year: number, month: number) => void;
   onSelectDate: (dateKey: string) => void;
   onQuickAddMeetup: (dateKey: string) => void;
+  onToggleHideMeetup?: (meetup: Meetup) => void;
   onChangeFilterMode: (mode: CalendarFilterMode) => void;
   onJumpToday: () => void;
   onJumpLatestPlay?: () => void;
@@ -58,9 +63,11 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   players,
   filterMode,
   canManage,
+  hiddenMeetupIdSet,
   onChangeYearMonth,
   onSelectDate,
   onQuickAddMeetup,
+  onToggleHideMeetup,
   onChangeFilterMode,
   onJumpToday,
   onJumpLatestPlay,
@@ -69,6 +76,12 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   const todayKey = getTodayDateKey();
   const [isMonthPickerOpen, setIsMonthPickerOpen] = useState(false);
   const [pickerYear, setPickerYear] = useState(year);
+  const [barMenuState, setBarMenuState] = useState<{
+    meetup: Meetup;
+    dateKey: string;
+    x: number;
+    y: number;
+  } | null>(null);
 
   const cells = useMemo(() => buildMonthGrid(year, month), [year, month]);
 
@@ -558,6 +571,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                     const linkedCount = meetupPlayCountMap.get(meetup.id) || 0;
                     const visibility = resolveMeetupVisibility(meetup);
                     const visMeta = MEETUP_VISIBILITY_META[visibility];
+                    const isHidden = Boolean(hiddenMeetupIdSet?.has(meetup.id));
                     const isStart = meetup.date === cell.dateKey;
                     const isEnd = (meetup.endDate || meetup.date) === cell.dateKey;
                     const isCancelled = meetup.status === 'cancelled';
@@ -574,8 +588,23 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                     return (
                       <div
                         key={meetup.id}
-                        className={`px-1.5 py-[2px] text-[10px] sm:text-[11px] font-bold leading-tight flex items-center justify-between gap-1 truncate transition-colors ${roundClass} ${
-                          isCancelled
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectDate(cell.dateKey);
+                          if (onToggleHideMeetup) {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            setBarMenuState({
+                              meetup,
+                              dateKey: cell.dateKey,
+                              x: Math.min(rect.left, window.innerWidth - 230),
+                              y: Math.min(rect.bottom + 6, window.innerHeight - 150),
+                            });
+                          }
+                        }}
+                        className={`px-1.5 py-[2px] text-[10px] sm:text-[11px] font-bold leading-tight flex items-center justify-between gap-1 truncate transition-colors cursor-pointer ${roundClass} ${
+                          isHidden
+                            ? 'bg-slate-800/60 text-slate-400 border border-dashed border-slate-600 opacity-65 hover:opacity-100'
+                            : isCancelled
                             ? 'bg-slate-800/80 text-slate-500 line-through'
                             : finished
                             ? colorStyle.barCompletedBg
@@ -583,15 +612,20 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                         }`}
                         title={`${meetup.title}${meetup.startTime ? ` (${meetup.startTime})` : ''} · ${visMeta.shortLabel}${
                           meetup.ownerNickname ? ` · ${meetup.ownerNickname}` : ''
-                        }${linkedCount > 0 ? ` · 플레이 ${linkedCount}판` : ''}`}
+                        }${isHidden ? ' · 숨김됨' : ''}${linkedCount > 0 ? ` · 플레이 ${linkedCount}판` : ''}`}
                       >
                         <span className="truncate flex items-center gap-0.5">
-                          {isStart && visibility === 'private' && (
+                          {isStart && isHidden && (
+                            <span className="text-[9px] flex-shrink-0" title="숨긴 일정">
+                              🙈
+                            </span>
+                          )}
+                          {isStart && !isHidden && visibility === 'private' && (
                             <span className="text-[9px] opacity-80 flex-shrink-0" title="나만 보기">
                               🔒
                             </span>
                           )}
-                          {isStart && visibility === 'shared' && (
+                          {isStart && !isHidden && visibility === 'shared' && (
                             <span className="text-[9px] opacity-85 flex-shrink-0" title="지정 멤버 공유">
                               👥
                             </span>
@@ -640,6 +674,69 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           })}
         </div>
       </div>
+
+      {/* Quick Click Popover Menu for Clicked Meetup Bar */}
+      {barMenuState && onToggleHideMeetup && (
+        <>
+          <div
+            className="fixed inset-0 z-40"
+            onClick={() => setBarMenuState(null)}
+          />
+          <div
+            style={{ left: barMenuState.x, top: barMenuState.y }}
+            className="fixed z-50 w-56 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100"
+          >
+            <div className="px-2.5 py-1.5 border-b border-slate-800">
+              <p className="text-xs font-extrabold text-white truncate">
+                {barMenuState.meetup.title}
+              </p>
+              <p className="text-[10px] text-slate-400 truncate mt-0.5">
+                {formatKoreanDateShort(barMenuState.meetup.date)}
+                {barMenuState.meetup.ownerNickname
+                  ? ` · ${barMenuState.meetup.ownerNickname}`
+                  : ''}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                onSelectDate(barMenuState.dateKey);
+                setBarMenuState(null);
+              }}
+              className="w-full px-2.5 py-2 rounded-xl hover:bg-slate-800 text-left text-xs font-semibold text-slate-200 flex items-center gap-2 transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5 text-indigo-400" />
+              <span>상세 정보 · 참석 응답 보기</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onToggleHideMeetup(barMenuState.meetup);
+                setBarMenuState(null);
+              }}
+              className={`w-full px-2.5 py-2 rounded-xl text-left text-xs font-bold flex items-center gap-2 transition-colors ${
+                hiddenMeetupIdSet?.has(barMenuState.meetup.id)
+                  ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300'
+                  : 'hover:bg-amber-500/15 text-amber-300'
+              }`}
+            >
+              {hiddenMeetupIdSet?.has(barMenuState.meetup.id) ? (
+                <>
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>숨김 해제 (다시 보이기)</span>
+                </>
+              ) : (
+                <>
+                  <EyeOff className="w-3.5 h-3.5" />
+                  <span>이 일정 숨기기</span>
+                </>
+              )}
+            </button>
+          </div>
+        </>
+      )}
 
       {/* Monthly Memories & Past Meetup Recap Shelf */}
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">

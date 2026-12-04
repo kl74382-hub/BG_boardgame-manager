@@ -22,6 +22,8 @@ import {
   Lock,
   Globe,
   UserCheck,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { Game, Meetup, MeetupRsvpStatus, Play, Player, UserProfile } from '@/types';
 import { PlayCard } from '@/components/plays/PlayCard';
@@ -51,12 +53,14 @@ interface DayDetailPanelProps {
   players: Player[];
   currentUser: UserProfile | null;
   canCreateOnCurrentView: boolean;
+  hiddenMeetupIdSet?: Set<string>;
   onRequireLogin: () => void;
   onAddMeetup: (dateKey: string) => void;
   onEditMeetup: (meetup: Meetup) => void;
   onDeleteMeetup: (meetup: Meetup) => void;
   onToggleMeetupStatus: (meetup: Meetup) => void;
   onCycleMeetupVisibility: (meetup: Meetup) => void;
+  onToggleHideMeetup?: (meetup: Meetup) => void;
   onRsvpMeetup: (meetup: Meetup, status: MeetupRsvpStatus) => void;
   onLogPlayForDate: (dateKey: string) => void;
   onLogPlayForMeetup: (meetup: Meetup, gameId?: string) => void;
@@ -137,12 +141,14 @@ export const DayDetailPanel: React.FC<DayDetailPanelProps> = ({
   players,
   currentUser,
   canCreateOnCurrentView,
+  hiddenMeetupIdSet,
   onRequireLogin,
   onAddMeetup,
   onEditMeetup,
   onDeleteMeetup,
   onToggleMeetupStatus,
   onCycleMeetupVisibility,
+  onToggleHideMeetup,
   onRsvpMeetup,
   onLogPlayForDate,
   onLogPlayForMeetup,
@@ -312,6 +318,7 @@ export const DayDetailPanel: React.FC<DayDetailPanelProps> = ({
               const statusMeta = MEETUP_STATUS_META[meetup.status || 'scheduled'];
               const visibility = resolveMeetupVisibility(meetup);
               const visMeta = MEETUP_VISIBILITY_META[visibility];
+              const isHidden = Boolean(hiddenMeetupIdSet?.has(meetup.id));
               const canEditThis = canEditMeetup(meetup, currentUser);
               const ownerProfile = meetup.userId ? getPublicUserById(meetup.userId) : undefined;
               const ownerDisplay =
@@ -339,7 +346,9 @@ export const DayDetailPanel: React.FC<DayDetailPanelProps> = ({
                 <div
                   key={meetup.id}
                   className={`rounded-2xl border overflow-hidden transition-all ${
-                    finished
+                    isHidden
+                      ? 'bg-slate-950/45 border-dashed border-slate-700 opacity-80'
+                      : finished
                       ? 'bg-slate-950/70 border-amber-500/30 shadow-lg shadow-amber-950/20'
                       : 'bg-slate-950/60 border-slate-800'
                   }`}
@@ -383,6 +392,11 @@ export const DayDetailPanel: React.FC<DayDetailPanelProps> = ({
                                 : visMeta.shortLabel}
                             </span>
                           </span>
+                          {isHidden && (
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold border bg-slate-800 text-amber-300 border-amber-500/35">
+                              🙈 숨김됨
+                            </span>
+                          )}
                           {isMultiDay && meetup.endDate && (
                             <span className="text-[11px] text-slate-400">
                               {formatKoreanDateShort(meetup.date)} ~ {formatKoreanDateShort(meetup.endDate)}
@@ -395,6 +409,26 @@ export const DayDetailPanel: React.FC<DayDetailPanelProps> = ({
                       </div>
 
                       <div className="flex items-center gap-1 flex-shrink-0">
+                        {/* Quick Hide / Unhide Button */}
+                        {onToggleHideMeetup && (
+                          <button
+                            type="button"
+                            onClick={() => onToggleHideMeetup(meetup)}
+                            title={isHidden ? '숨김 해제 (다시 보이기)' : '내 캘린더에서 이 일정 숨기기'}
+                            className={`p-1.5 rounded-lg border transition-colors ${
+                              isHidden
+                                ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border-amber-500/40'
+                                : 'bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-amber-300 border-slate-700'
+                            }`}
+                          >
+                            {isHidden ? (
+                              <Eye className="w-3.5 h-3.5" />
+                            ) : (
+                              <EyeOff className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        )}
+
                         {/* Share Link Copy Button (for shared/public or owner) */}
                         {(visibility !== 'private' || canEditThis) && (
                           <button

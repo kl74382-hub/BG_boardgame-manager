@@ -30,14 +30,17 @@ import { Game, Play } from '@/types';
 import { calculateGameStatsMap } from '@/lib/stats-calculator';
 import { useAuth } from '@/contexts/AuthContext';
 import { filterGamesForUser, filterMeetupsForUser, filterPlaysForUser } from '@/lib/user-data-filter';
-import { MEETUP_COLOR_MAP, formatKoreanDateShort, getTodayDateKey } from '@/lib/calendar-utils';
+import { MEETUP_COLOR_MAP, formatKoreanDateShort, getHiddenMeetupIds, getTodayDateKey } from '@/lib/calendar-utils';
 import { pullCloudMeetups } from '@/lib/meetup-sync';
 
 export default function DashboardPage() {
   const { user } = useAuth();
 
+  const [hiddenMeetupIds, setHiddenMeetupIds] = useState<string[]>([]);
+
   useEffect(() => {
     pullCloudMeetups();
+    setHiddenMeetupIds(getHiddenMeetupIds(user?.id || 'guest'));
   }, [user?.id]);
   const allGames = useLiveQuery(() => db.games.toArray()) || [];
   const allPlays = useLiveQuery(() => db.plays.orderBy('date').reverse().toArray()) || [];
@@ -47,7 +50,8 @@ export default function DashboardPage() {
 
   const games = filterGamesForUser(allGames, user);
   const plays = filterPlaysForUser(allPlays, user);
-  const meetups = filterMeetupsForUser(allMeetups, user);
+  const hiddenMeetupIdSet = new Set(hiddenMeetupIds);
+  const meetups = filterMeetupsForUser(allMeetups, user).filter((m) => !hiddenMeetupIdSet.has(m.id));
   const todayKey = getTodayDateKey();
   const upcomingMeetups = meetups
     .filter((m) => m.status === 'scheduled' && (m.endDate || m.date) >= todayKey)

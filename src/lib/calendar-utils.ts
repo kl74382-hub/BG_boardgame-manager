@@ -261,3 +261,27 @@ export function formatDurationKr(totalMinutes: number): string {
   if (mins === 0) return `${hours}시간`;
   return `${hours}시간 ${mins}분`;
 }
+
+const HIDDEN_MEETUPS_PREFIX = 'bg_stats_hidden_meetups_';
+
+export function getHiddenMeetupIds(viewerKey: string = 'guest'): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(`${HIDDEN_MEETUPS_PREFIX}${viewerKey}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveHiddenMeetupIds(viewerKey: string = 'guest', ids: string[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const unique = Array.from(new Set(ids));
+    localStorage.setItem(`${HIDDEN_MEETUPS_PREFIX}${viewerKey}`, JSON.stringify(unique));
+  } catch (err) {
+    console.warn('Failed to save hidden meetup IDs:', err);
+  }
+}

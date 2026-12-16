@@ -85,7 +85,7 @@ export const KNOWN_MANUALS: ManualEntry[] = [
     matchTitles: ['미스테아', '미스테아: 더 폴', 'mysthea', 'mysthea: the fall', 'mystheathefall'],
     bggIds: [242653, 276551],
     boardlifeIds: [10778],
-    description: '3시대 부유섬 이동·조율, 일반(행동·개발·명상)·특별 액션(전투·조우), 챔피언 7종·조율 5종·몬스터 7종, 영문 교정 커맨드 80종·조우 30종 및 Mysthea: The Fall 협력 확장 완전 수록',
+    description: '3시대 부유섬 이동·조율, 일반(행동·개발·명상)·특별 액션(전투·조우), 챔피언 7종·조율 5종·몬스터 7종, 커맨드 80종·조우 30종 및 Mysthea: The Fall 협력 확장 완전 수록',
   },
 ];
 

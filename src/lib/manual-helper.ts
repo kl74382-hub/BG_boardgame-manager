@@ -76,6 +76,17 @@ export const KNOWN_MANUALS: ManualEntry[] = [
     boardlifeIds: [15708],
     description: '5단계 턴 흐름, 10종 액션 타일(기본/개발), 6종 마나 행동, 신 소환·상업 협정, 전투(비밀 무기)·아틀란티스·문화 토큰, 4대 가문 신 32명 및 유물 6종 완벽 정리',
   },
+  {
+    id: 'mysthea',
+    title: 'Mysthea (미스테아)',
+    subtitle: '통합 웹 매뉴얼 & 커맨드(80)·조우(30)·The Fall 확장 v1.0',
+    file: 'Mysthea.html',
+    aidFile: 'Mysthea_player_aid_v1.0_KO.html',
+    matchTitles: ['미스테아', '미스테아: 더 폴', 'mysthea', 'mysthea: the fall', 'mystheathefall'],
+    bggIds: [242653, 276551],
+    boardlifeIds: [10778],
+    description: '3시대 부유섬 이동·조율, 일반(행동·개발·명상)·특별 액션(전투·조우), 챔피언 7종·조율 5종·몬스터 7종, 영문 교정 커맨드 80종·조우 30종 및 Mysthea: The Fall 협력 확장 완전 수록',
+  },
 ];
 
 export interface GameReferenceInfo {

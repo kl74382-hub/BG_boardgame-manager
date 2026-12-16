@@ -65,6 +65,17 @@ export const KNOWN_MANUALS: ManualEntry[] = [
     matchTitles: ['오를로이', '오를로이: 프라하 천문시계', 'orloj', 'orloj: the prague astronomical clock'],
     description: '천문·시계 이중 원판 조작, 3대 지식 트랙(혁신/정밀/관찰), 바깥 고리 6종 & 조각가 4종, 보조 행동 6종, 수탉 울음 및 프로모(첨탑·망치 2장) + 1인(요세프)',
   },
+  {
+    id: 'anunnaki',
+    title: 'Anunnaki: Dawn of the Gods (아눈나키: 신들의 새벽)',
+    subtitle: '개인 참조표 & 4대 가문·신 32명·유물 6종 통합 가이드 v1.0',
+    file: 'Anunnaki.html',
+    aidFile: 'Anunnaki_player_aid_v1.0_KO.html',
+    matchTitles: ['아눈나키', '아눈나키: 신들의 새벽', 'anunnaki', 'anunnaki: dawn of the gods'],
+    bggIds: [344105],
+    boardlifeIds: [15708],
+    description: '5단계 턴 흐름, 10종 액션 타일(기본/개발), 6종 마나 행동, 신 소환·상업 협정, 전투(비밀 무기)·아틀란티스·문화 토큰, 4대 가문 신 32명 및 유물 6종 완벽 정리',
+  },
 ];
 
 export interface GameReferenceInfo {

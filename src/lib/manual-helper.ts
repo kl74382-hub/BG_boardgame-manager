@@ -87,6 +87,36 @@ export const KNOWN_MANUALS: ManualEntry[] = [
     boardlifeIds: [10778],
     description: '3시대 부유섬 이동·조율, 일반(행동·개발·명상)·특별 액션(전투·조우), 챔피언 7종·조율 5종·몬스터 7종, 커맨드 80종·조우 30종 및 Mysthea: The Fall 협력 확장 완전 수록',
   },
+  {
+    id: 'world-order',
+    title: 'World Order (월드 오더)',
+    subtitle: '통합 웹 매뉴얼 & 혼란에 빠진 세계·외교와 지배(오토마)·FAQ v1.0',
+    file: 'WorldOrder.html',
+    aidFile: 'WorldOrder_player_aid_v1.0_KO.html',
+    matchTitles: ['월드 오더', '월드오더', '월드 오더: 혼란에 빠진 세계', '월드 오더: 외교와 지배', 'world order', 'worldorder'],
+    bggIds: [403150],
+    boardlifeIds: [20129],
+    description: '4대 강대국 6라운드 패권 경쟁, 8대 행동·7종 자원 무역·위협 해결·행정 명령, 확장 2종(혼란에 빠진 세계 스마트 파워·이벤트 5종 / 외교와 지배 오토마·초강대국 목표) 및 공식 FAQ 14선',
+  },
+  {
+    id: 'john-company',
+    title: 'John Company: Second Edition (존 컴퍼니: 제2판)',
+    subtitle: '공식 규칙서 v1.1 · 무역 독점 해제(상회) · 왕실 핸드북 v1.1 (1~2인 AI)',
+    file: 'JohnCompany.html',
+    aidFile: 'JohnCompany_player_aid_v1.0_KO.html',
+    matchTitles: [
+      '존 컴퍼니',
+      '존컴퍼니',
+      '존 컴퍼니: 제2판',
+      '존컴퍼니 제2판',
+      'john company',
+      'john company: second edition',
+      'johncompany',
+    ],
+    bggIds: [332686],
+    boardlifeIds: [15644],
+    description: '영국 동인도 회사 1710/1758/1813 시나리오, 라운드 9단계, 직책 고용·회사 운영·약탈금 분배·인도 이벤트·의회 소집, 무역 독점 해제(상회) 및 1~2인 왕실 AI(5성향·25종 법안) 완전 수록',
+  },
 ];
 
 export interface GameReferenceInfo {

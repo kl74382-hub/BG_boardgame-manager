@@ -1012,6 +1012,36 @@ export const KNOWN_MANUALS: ManualEntry[] = [
     boardlifeIds: [4842],
     description: '장비를 빼앗고 몬스터를 쌓아 단 한 명의 용사에게 던전을 떠넘기는 극한의 치킨 게임·블러핑 카드 게임 — 2~4인 한글판 2판 규칙·13장 몬스터 도감·6종 아이템·공식 BGG FAQ 통합 참조표',
   },
+  {
+    id: 'massive-darkness-2',
+    title: 'Massive Darkness 2: Hellscape (매시브 다크니스 2: 헬스케이프)',
+    subtitle: '통합 웹 매뉴얼 & 직업 6종·확장·캠페인·공식 FAQ v1.0',
+    file: 'MassiveDarkness2.html',
+    aidFile: 'MassiveDarkness2_player_aid_v1.0_KO.html',
+    matchTitles: ['매시브 다크니스 2', '매시브다크니스2', '매닥2', 'massive darkness 2', 'massivedarkness2', 'massive darkness 2: hellscape'],
+    bggIds: [315610],
+    description: '비대칭 11종 클래스로 지옥과 천상을 누비는 핵 앤 슬래시 협력 던전 크롤러 — 본판·천상의 몰락 캠페인·전체 확장 & 공식 FAQ/에라타 통합 매뉴얼',
+  },
+  {
+    id: 'munchkin',
+    title: 'Munchkin (먼치킨)',
+    subtitle: '통합 웹 매뉴얼 & 전투·종족/직업·공식 FAQ v1.0',
+    file: 'Munchkin.html',
+    aidFile: 'Munchkin_player_aid_v1.0_KO.html',
+    matchTitles: ['먼치킨', 'munchkin'],
+    bggIds: [1927],
+    description: '정신없는 역할극은 잊고 던전 탐험의 본질만 즐겨라! 몬스터를 죽이고, 보물을 훔치고, 친구의 등을 찔러 가장 먼저 10레벨에 도달하는 판타지 패러디 카드 게임 — 보드엠 한국어판 규칙서 v1.8 + 스티브 잭슨 게임즈 공식 에라타·FAQ 통합 참조표',
+  },
+  {
+    id: 'menara',
+    title: 'Menara (메나라)',
+    subtitle: '통합 웹 매뉴얼 & 신전 건축·설계도·공식 FAQ v1.0',
+    file: 'Menara.html',
+    aidFile: 'Menara_player_aid_v1.0_KO.html',
+    matchTitles: ['메나라', 'menara'],
+    bggIds: [244608],
+    description: '수풀이 우거진 고대 유적에서 힘을 합쳐 신전 탑을 재건하는 협력 덱스터리티 보드게임 — 사소한 실수마다 저주가 발동해 목표 층수가 점점 높아집니다!',
+  },
 ];
 
 export interface GameReferenceInfo {
